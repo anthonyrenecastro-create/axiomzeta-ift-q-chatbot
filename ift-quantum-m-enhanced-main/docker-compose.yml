@@ -1,0 +1,25 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      AXIOM_DB_PATH: /var/lib/axiomzeta/chat.sqlite3
+      OLLAMA_BASE_URL: http://ollama:11434
+    volumes:
+      - chat-data:/var/lib/axiomzeta
+    depends_on:
+      - ollama
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  chat-data:
+  ollama-models:

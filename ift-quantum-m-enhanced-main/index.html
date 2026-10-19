@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f4ef">
+  <title>Axiom Zeta IFT-Q Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { color-scheme: light; --paper: #f3f4ef; --ink: #1d2522; --muted: #68736d; --line: #d7ddd6; --panel: #fbfcf8; --green: #a4d65e; --green-dark: #426326; --coral: #d66a50; --mono: 'DM Mono', monospace; --display: 'Space Grotesk', sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--display); height: 100dvh; overflow: hidden; }
+    button, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .app { height: 100%; display: grid; grid-template-columns: 248px minmax(0, 1fr) 292px; }
+    aside { background: #e9ede6; border-right: 1px solid var(--line); padding: 22px 16px; display: flex; flex-direction: column; min-height: 0; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 2px 6px 24px; }
+    .mark { width: 31px; height: 31px; display: grid; place-items: center; background: var(--green); border-radius: 8px; font-weight: 700; font-size: 18px; }
+    .brand-name { font-size: 14px; font-weight: 700; line-height: 1.1; }
+    .brand-sub { color: var(--muted); font: 10px var(--mono); margin-top: 4px; }
+    .new-chat { width: 100%; border: 1px solid var(--ink); background: var(--ink); color: white; height: 42px; border-radius: 5px; text-align: left; padding: 0 12px; font-size: 13px; }
+    .new-chat span { color: var(--green); font-size: 18px; margin-right: 8px; vertical-align: -1px; }
+    .section-label { color: var(--muted); font: 10px var(--mono); text-transform: uppercase; margin: 25px 7px 9px; }
+    .session-list { overflow: auto; display: grid; gap: 3px; }
+    .session { border: 0; background: transparent; border-radius: 4px; padding: 10px 9px; font-size: 12px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .session:hover, .session.active { background: #dce3d9; }
+    .side-bottom { margin-top: auto; border-top: 1px solid var(--line); padding: 16px 6px 0; color: var(--muted); font: 10px var(--mono); line-height: 1.8; }
+    main { display: flex; flex-direction: column; min-width: 0; height: 100%; }
+    .topbar { height: 65px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 25px; flex-shrink: 0; }
+    .workspace-title { font-size: 13px; font-weight: 600; }
+    .provider-wrap { display: flex; align-items: center; gap: 9px; font: 10px var(--mono); color: var(--muted); }
+    select { border: 1px solid var(--line); background: var(--panel); border-radius: 4px; padding: 8px 25px 8px 9px; font-size: 12px; max-width: 180px; }
+    .chat { flex: 1; overflow-y: auto; padding: 30px clamp(18px, 7vw, 94px) 24px; }
+    .welcome { max-width: 680px; margin: 7vh auto 0; animation: rise .5s ease both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .eyebrow { display: flex; gap: 8px; align-items: center; color: var(--green-dark); font: 10px var(--mono); text-transform: uppercase; }
+    .eyebrow i { width: 7px; height: 7px; background: var(--green); border-radius: 50%; }
+    h1 { font-size: clamp(31px, 4vw, 47px); line-height: 1.04; letter-spacing: 0; max-width: 580px; margin: 22px 0 14px; }
+    .welcome p { color: var(--muted); max-width: 500px; font-size: 14px; line-height: 1.65; margin: 0; }
+    .suggestions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; margin-top: 31px; }
+    .suggestion { text-align: left; background: transparent; border: 1px solid var(--line); padding: 13px; border-radius: 5px; font-size: 12px; line-height: 1.4; }
+    .suggestion:hover { border-color: var(--green-dark); background: #edf4e5; }
+    .messages { max-width: 760px; margin: 0 auto; display: grid; gap: 23px; }
+    .message { animation: rise .25s ease both; }
+    .message-head { display: flex; align-items: center; gap: 8px; color: var(--muted); font: 10px var(--mono); margin-bottom: 8px; }
+    .avatar { width: 22px; height: 22px; border-radius: 5px; display: grid; place-items: center; background: var(--green); color: var(--ink); font: 700 11px var(--display); }
+    .message.user .avatar { background: #d7dfd6; }
+    .message-body { padding-left: 30px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.7; }
+    .message.error .message-body { color: #a3412b; }
+    .composer-wrap { padding: 0 clamp(18px, 7vw, 94px) 17px; }
+    .composer { max-width: 760px; margin: 0 auto; border: 1px solid #bfc8bf; border-radius: 7px; background: var(--panel); box-shadow: 0 5px 20px #26342b0a; }
+    .composer textarea { width: 100%; resize: none; min-height: 58px; max-height: 190px; border: 0; outline: 0; background: transparent; padding: 15px 15px 8px; font-size: 13px; line-height: 1.5; }
+    .composer-foot { display: flex; align-items: center; justify-content: space-between; padding: 5px 8px 8px 14px; }
+    .memory-toggle { display: flex; align-items: center; gap: 7px; color: var(--muted); font: 10px var(--mono); }
+    input[type=checkbox] { accent-color: var(--green-dark); width: 14px; height: 14px; margin: 0; }
+    .send { width: 34px; height: 31px; border: 0; border-radius: 4px; background: var(--ink); color: white; font-size: 17px; }
+    .send:disabled { opacity: .4; cursor: default; }
+    .composer-note { max-width: 760px; margin: 8px auto 0; font: 9px var(--mono); color: #88918b; text-align: center; }
+    .inspector { border-right: 0; border-left: 1px solid var(--line); background: #edf0ea; padding: 23px 17px; overflow-y: auto; }
+    .inspector h2 { font: 11px var(--mono); text-transform: uppercase; color: var(--muted); margin: 2px 0 16px; }
+    .mode-label { font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+    .mode-note { color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .status-line { display: flex; align-items: center; gap: 7px; font: 10px var(--mono); color: var(--muted); margin-top: 15px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #b1b8b1; }
+    .dot.online { background: #73a83b; }
+    .divider { height: 1px; background: var(--line); margin: 20px 0; }
+    .metric { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid #dfe4dd; font-size: 11px; }
+    .metric span:first-child { color: var(--muted); }
+    .metric span:last-child { text-align: right; font: 10px var(--mono); overflow-wrap: anywhere; }
+    .evidence { display: grid; gap: 7px; margin-top: 11px; }
+    .evidence-item { border-left: 2px solid var(--green-dark); padding: 2px 0 2px 9px; font-size: 10px; line-height: 1.45; color: #47534b; overflow-wrap: anywhere; }
+    .notice { border: 1px solid #e4c5b9; background: #fbf0eb; color: #884b39; border-radius: 4px; padding: 9px; margin-top: 14px; font-size: 10px; line-height: 1.5; }
+    .experiment-controls { display: grid; gap: 9px; margin-top: 12px; }
+    .experiment-controls select { width: 100%; max-width: none; }
+    .experiment-button { border: 1px solid var(--ink); background: var(--ink); color: white; border-radius: 4px; padding: 9px 10px; font-size: 11px; text-align: left; }
+    .experiment-result { font: 9px/1.6 var(--mono); color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .mobile-menu { display: none; }
+    @media (max-width: 1050px) { .app { grid-template-columns: 218px minmax(0,1fr); } .inspector { display: none; } }
+    @media (max-width: 680px) { body { overflow: hidden; } .app { grid-template-columns: 1fr; } aside { display: none; } .topbar { height: 56px; padding: 0 14px; } .mobile-menu { display: inline-grid; place-items: center; width: 28px; height: 28px; border: 0; background: transparent; font-size: 19px; margin-right: 7px; } .title-wrap { display: flex; align-items: center; } .provider-wrap label { display: none; } .provider-wrap select { max-width: 130px; } .chat { padding: 20px 17px; } .welcome { margin-top: 8vh; } h1 { font-size: 35px; } .suggestions { grid-template-columns: 1fr; } .composer-wrap { padding: 0 12px 11px; } .composer-note { font-size: 8px; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand"><div class="mark">Z</div><div><div class="brand-name">Axiom Zeta</div><div class="brand-sub">IFT-Q INTELLIGENCE</div></div></div>
+      <button class="new-chat" id="new-chat"><span>+</span> New conversation</button>
+      <div class="section-label">Recent sessions</div>
+      <div class="session-list" id="sessions"></div>
+      <div class="side-bottom">RESEARCH BUILD 0.1<br>Classical routing active</div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div class="title-wrap"><button class="mobile-menu" id="mobile-menu" aria-label="Toggle sessions">☰</button><div class="workspace-title">Research workspace</div></div>
+        <div class="provider-wrap"><label for="provider">MODEL</label><select id="provider"><option value="ollama">Ollama · local</option><option value="gemini">Gemini · API</option></select></div>
+      </header>
+      <section class="chat" id="chat" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <div class="eyebrow"><i></i> Local research workspace</div>
+          <h1>Ask a question.<br>Follow the evidence.</h1>
+          <p>Conversation context is routed through a deterministic semantic adapter and the adaptive simplicial-manifold topology. Local Ollama is the default; external providers are optional.</p>
+          <div class="suggestions">
+            <button class="suggestion">How does topology-preserving edge surgery work?</button>
+            <button class="suggestion">What is currently implemented in the quantum backend?</button>
+            <button class="suggestion">Compare adaptive and fixed manifold runs.</button>
+            <button class="suggestion">Which conversation details are being retained?</button>
+          </div>
+        </div>
+        <div class="messages" id="messages"></div>
+      </section>
+      <div class="composer-wrap">
+        <form class="composer" id="composer">
+          <textarea id="message" maxlength="12000" rows="2" placeholder="Message Axiom Zeta…" aria-label="Message"></textarea>
+          <div class="composer-foot"><label class="memory-toggle"><input type="checkbox" id="memory" checked> Save searchable memory</label><button class="send" id="send" aria-label="Send message">↑</button></div>
+        </form>
+        <div class="composer-note">Research prototype · Retrieved context may be incomplete or incorrect</div>
+      </div>
+    </main>
+    <section class="inspector">
+      <h2>Execution</h2>
+      <div class="mode-label">Classical</div>
+      <div class="mode-note">Active context selection uses semantic ranking and mesh-geodesic scores. Quantum execution is not enabled in this build.</div>
+      <div class="status-line"><i class="dot" id="ollama-dot"></i><span id="ollama-status">Checking local provider…</span></div>
+      <div class="divider"></div>
+      <h2>Latest response</h2>
+      <div class="metric"><span>Provider</span><span id="metric-provider">—</span></div>
+      <div class="metric"><span>Memory entries</span><span id="metric-memory">—</span></div>
+      <div class="metric"><span>Selected evidence</span><span id="metric-evidence">—</span></div>
+      <div class="metric"><span>Euler characteristic</span><span id="metric-euler">—</span></div>
+      <div class="metric"><span>Topology valid</span><span id="metric-topology">—</span></div>
+      <div class="metric"><span>Latency</span><span id="metric-latency">—</span></div>
+      <div class="evidence" id="evidence"></div>
+      <div class="notice">No quantum circuit or hardware task is submitted by chat. The legacy Classiq prototype and Lorenz-step helper are not quantum chatbot backends.</div>
+      <div class="divider"></div>
+      <h2>Bounded optimizer experiment</h2>
+      <div class="mode-note">Three-candidate numerical fixture. The simulation option runs a local Qiskit Aer circuit; it is not QPU hardware.</div>
+      <div class="experiment-controls">
+        <select id="experiment-mode" aria-label="Optimizer execution mode"><option value="classical">Classical baselines</option><option value="quantum_simulation">QAOA circuit simulation</option></select>
+        <button class="experiment-button" id="run-experiment">Run experiment</button>
+        <div class="experiment-result" id="experiment-result" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
+  <script>
+    const chat = document.getElementById('chat');
+    const messages = document.getElementById('messages');
+    const welcome = document.getElementById('welcome');
+    const textarea = document.getElementById('message');
+    const send = document.getElementById('send');
+    let activeSession = null;
+
+    function addMessage(role, text = '', error = false) {
+      welcome.hidden = true;
+      const row = document.createElement('article');
+      row.className = `message ${role}${error ? ' error' : ''}`;
+      const header = document.createElement('div');
+      header.className = 'message-head';
+      const avatar = document.createElement('span');
+      avatar.className = 'avatar';
+      avatar.textContent = role === 'user' ? 'Y' : 'Z';
+      const label = document.createElement('span');
+      label.textContent = role === 'user' ? 'YOU' : error ? 'NOTICE' : 'AXIOM ZETA';
+      header.append(avatar, label);
+      const body = document.createElement('div');
+      body.className = 'message-body';
+      body.textContent = text;
+      row.append(header, body);
+      messages.append(row);
+      chat.scrollTop = chat.scrollHeight;
+      return body;
+    }
+
+    function setMetric(id, value) { document.getElementById(id).textContent = value; }
+
+    async function loadSessions() {
+      try {
+        const response = await fetch('/api/v1/sessions');
+        if (!response.ok) return;
+        const data = await response.json();
+        const list = document.getElementById('sessions');
+        list.replaceChildren();
+        for (const session of data.sessions) {
+          const button = document.createElement('button');
+          button.className = `session${session.id === activeSession ? ' active' : ''}`;
+          button.textContent = session.title;
+          button.title = session.title;
+          button.onclick = () => openSession(session.id);
+          list.append(button);
+        }
+      } catch { /* Server status is shown by the provider health check. */ }
+    }
+
+    async function openSession(sessionId) {
+      try {
+        const response = await fetch(`/api/v1/sessions/${sessionId}`);
+        if (!response.ok) return;
+        const data = await response.json();
+        activeSession = sessionId;
+        messages.replaceChildren();
+        welcome.hidden = true;
+        for (const message of data.messages) addMessage(message.role, message.content);
+        await loadSessions();
+      } catch { addMessage('assistant', 'Could not load this session.', true); }
+    }
+
+    async function checkHealth() {
+      const status = document.getElementById('ollama-status');
+      const dot = document.getElementById('ollama-dot');
+      try {
+        const response = await fetch('/api/v1/health');
+        const data = await response.json();
+        const ollama = data.providers.find(item => item.provider === 'ollama');
+        const available = Boolean(ollama?.available && ollama?.model_installed);
+        dot.classList.toggle('online', available);
+        status.textContent = available ? `Ollama ready · ${ollama.model}` : 'Ollama unavailable or model not installed';
+      } catch { status.textContent = 'Backend unavailable'; }
+    }
+
+    async function submit(message) {
+      const content = message.trim();
+      if (!content) return;
+      addMessage('user', content);
+      textarea.value = '';
+      textarea.style.height = 'auto';
+      send.disabled = true;
+      const answer = addMessage('assistant', '');
+      try {
+        const response = await fetch('/api/v1/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: content,
+            session_id: activeSession,
+            provider: document.getElementById('provider').value,
+            persistent_memory: document.getElementById('memory').checked,
+          }),
+        });
+        if (!response.ok || !response.body) throw new Error(`Chat request failed (${response.status})`);
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        let answerText = '';
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const events = buffer.split('\n\n');
+          buffer = events.pop();
+          for (const event of events) {
+            const line = event.split('\n').find(item => item.startsWith('data: '));
+            if (!line) continue;
+            const data = JSON.parse(line.slice(6));
+            if (data.type === 'token') { answerText += data.text; answer.textContent = answerText; chat.scrollTop = chat.scrollHeight; }
+            if (data.type === 'error') { answer.textContent = data.message; answer.parentElement.classList.add('error'); }
+            if (data.type === 'metadata') {
+              const result = data.data;
+              activeSession = result.session_id;
+              setMetric('metric-provider', `${result.provider}${result.model ? ` / ${result.model}` : ''}`);
+              setMetric('metric-memory', result.memory_count);
+              setMetric('metric-evidence', result.selected_context_ids.length);
+              setMetric('metric-euler', result.topology.euler_characteristic);
+              setMetric('metric-topology', result.topology.nonmanifold_edges === 0 && result.topology.orientable ? 'preserved' : 'check');
+              setMetric('metric-latency', `${result.elapsed_seconds.toFixed(2)} s`);
+              const evidence = document.getElementById('evidence');
+              evidence.replaceChildren();
+              for (const item of result.selected_context) {
+                const node = document.createElement('div');
+                node.className = 'evidence-item';
+                node.textContent = `${item.source} · ${item.text}`;
+                evidence.append(node);
+              }
+              await loadSessions();
+            }
+          }
+        }
+        if (!answer.textContent) answer.textContent = 'The provider returned an empty response.';
+      } catch (error) {
+        answer.textContent = error.message || 'Request failed.';
+        answer.parentElement.classList.add('error');
+      } finally { send.disabled = false; textarea.focus(); }
+    }
+
+    document.getElementById('composer').addEventListener('submit', event => { event.preventDefault(); submit(textarea.value); });
+    textarea.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); document.getElementById('composer').requestSubmit(); } });
+    textarea.addEventListener('input', () => { textarea.style.height = 'auto'; textarea.style.height = `${Math.min(textarea.scrollHeight, 190)}px`; });
+    document.getElementById('new-chat').onclick = () => { activeSession = null; messages.replaceChildren(); welcome.hidden = false; loadSessions(); };
+    document.querySelectorAll('.suggestion').forEach(button => { button.onclick = () => submit(button.textContent); });
+    document.getElementById('mobile-menu').onclick = () => {
+      const sidebar = document.querySelector('aside');
+      const visible = sidebar.dataset.visible === 'true';
+      sidebar.dataset.visible = String(!visible);
+      sidebar.style.display = visible ? 'none' : 'flex';
+      sidebar.style.position = 'fixed';
+      sidebar.style.zIndex = '5';
+      sidebar.style.inset = '0 auto 0 0';
+      sidebar.style.width = 'min(280px, 85vw)';
+      sidebar.style.boxShadow = '8px 0 28px #1d252222';
+    };
+    document.getElementById('run-experiment').onclick = async event => {
+      const button = event.currentTarget;
+      const result = document.getElementById('experiment-result');
+      button.disabled = true;
+      result.textContent = 'Running…';
+      try {
+        const response = await fetch('/api/v1/quantum/experiments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            utilities: [0.9, 0.8, 0.3],
+            redundancy: [[0, 0.7, 0], [0.7, 0, 0], [0, 0, 0]],
+            choose: 2,
+            mode: document.getElementById('experiment-mode').value,
+            shots: 128,
+            seed: 7,
+          }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail?.message || 'Experiment request failed');
+        result.textContent = data.quantum
+          ? `${data.execution_mode}\nSelected: ${data.quantum.selected.join(', ')}\nObjective: ${data.quantum.objective}\nQubits: ${data.quantum.metadata.qubits} · depth ${data.quantum.metadata.circuit_depth}\nShots: ${data.quantum.metadata.shots_per_parameter_set} · seed ${data.quantum.metadata.seed}`
+          : `Classical baselines\nExact: ${data.exact.selected.join(', ')} · ${data.exact.objective}\nGreedy: ${data.greedy.selected.join(', ')} · ${data.greedy.objective}${data.fallback ? `\nSimulation unavailable: ${data.fallback_reason}` : ''}`;
+      } catch (error) { result.textContent = error.message || 'Experiment failed'; }
+      finally { button.disabled = false; }
+    };
+    loadSessions();
+    checkHealth();
+  </script>
+</body>
+</html>
